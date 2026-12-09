@@ -19,9 +19,14 @@ app.get('/', (req, res) => {
   res.json({ ok: true, service: 'Inkspin image API' })
 })
 
-app.listen(PORT, () => {
-  const { provider, problem } = resolveProvider()
-  console.log(`Image API listening on http://localhost:${PORT}`)
-  if (provider) console.log(`Generating images with ${provider.label}`)
-  else console.warn(problem ?? 'No image service configured yet: copy .env.example to .env and add a key.')
-})
+// On Vercel the platform runs the exported app itself, so only listen locally.
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    const { provider, problem } = resolveProvider()
+    console.log(`Image API listening on http://localhost:${PORT}`)
+    if (provider) console.log(`Generating images with ${provider.label}`)
+    else console.warn(problem ?? 'No image service configured yet: copy .env.example to .env and add a key.')
+  })
+}
+
+export default app
